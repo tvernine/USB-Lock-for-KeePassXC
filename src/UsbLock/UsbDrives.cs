@@ -9,6 +9,7 @@ namespace UsbLock
 {
     public sealed class UsbDrive
     {
+        /// <summary>Null for a YubiKey, which is not a drive.</summary>
         public string Letter;
         public string Serial;
         public string Label;

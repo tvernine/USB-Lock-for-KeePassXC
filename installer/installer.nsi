@@ -1,5 +1,5 @@
 ; Per-user installer, no administrator rights needed.
-; makensis -DVERSION=0.3.0 installer/installer.nsi
+; makensis -DVERSION=0.4.0 installer/installer.nsi
 Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"

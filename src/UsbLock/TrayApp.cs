@@ -68,13 +68,20 @@ namespace UsbLock
         private void Check()
         {
             List<UsbDrive> drives;
-            try { drives = UsbDrives.List(); }
+            try { drives = ConnectedKeys(); }
             catch (IOException) { return; } // Drive being removed: the next check will settle it.
 
             var removed = _watcher.Update(_settings.Keys.Select(k => k.Serial), drives.Select(d => d.Serial));
             UpdateStatus();
             _form?.RefreshDrives(drives);
             if (removed.Count > 0) LockNow(T("USB key removed", "Clé USB retirée"));
+        }
+
+        private static List<UsbDrive> ConnectedKeys()
+        {
+            var keys = UsbDrives.List();
+            if (UsbDevices.YubiKeyPresent()) keys.Add(new UsbDrive { Serial = YubiKeyId.Serial, Label = "YubiKey" });
+            return keys;
         }
 
         private void UpdateStatus()
@@ -115,7 +122,7 @@ namespace UsbLock
                 case LockResult.Sent when KeePassXC.SingleInstanceDisabled():
                     Balloon(KeePassXC.SingleInstanceDisabled()
                         ? T("KeePassXC was probably not locked. Turn on the single instance option in its general settings.", "KeePassXC n'a sans doute pas été verrouillé : active « instance unique » dans ses paramètres généraux.")
-                        : reason + T(", but KeePassXC is still open. You may have an entry open for editing.", ", mais KeePassXC est encore ouvert. Une fiche est peut-être en cours de modification."), ToolTipIcon.Warning);
+                        : reason + T(", but KeePassXC is still open. You may be editing an entry or have unsaved changes.", ", mais KeePassXC est encore ouvert. Une fiche est peut-être en cours de modification, ou des changements ne sont pas enregistrés."), ToolTipIcon.Warning);
                     break;
                 case LockResult.Sent:
                     if (_settings.Notify) Balloon(reason + T(": KeePassXC was told to lock.", " : KeePassXC a reçu l'ordre de se verrouiller."), ToolTipIcon.Info);
@@ -140,7 +147,10 @@ namespace UsbLock
                 _form.Activate();
                 return;
             }
-            using (_form = new SettingsForm(_settings, UsbDrives.List()))
+            List<UsbDrive> keys;
+            try { keys = ConnectedKeys(); }
+            catch (IOException) { keys = new List<UsbDrive>(); } // The list fills in at the next check.
+            using (_form = new SettingsForm(_settings, keys))
             {
                 _form.Icon = _present;
                 if (_form.ShowDialog() == DialogResult.OK)

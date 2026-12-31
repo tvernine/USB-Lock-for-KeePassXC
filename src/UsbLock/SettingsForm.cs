@@ -14,10 +14,12 @@ namespace UsbLock
         {
             public UsbKey Key;
             public string Letter;
+            public bool Connected;
             public override string ToString()
             {
                 var name = string.IsNullOrEmpty(Key.Label) ? T("Unnamed USB key", "Clé USB sans nom") : Key.Label;
-                return Letter == null ? name + T("  (not plugged in)", "  (non branchée)") : name + "  (" + Letter + ")";
+                if (!Connected) return name + T("  (not plugged in)", "  (non branchée)");
+                return name + "  (" + (Letter ?? T("plugged in", "branchée")) + ")";
             }
         }
 
@@ -69,7 +71,7 @@ namespace UsbLock
                 layout.RowStyles.Add(grow ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
                 layout.Controls.Add(c);
             }
-            Add(MakeLabel(T("Tick the USB key to watch, and your backup key if you have one:", "Coche la clé USB à surveiller, et celle de secours si tu en as une :")));
+            Add(MakeLabel(T("Tick the USB keys or YubiKey to watch, backup included:", "Coche les clés USB ou la YubiKey à surveiller, secours compris :")));
             Add(_keys, true);
             Add(MakeLabel(T("KeePassXC locks as soon as a ticked key is removed. The list updates when you plug in a key.", "KeePassXC se verrouille dès qu'une clé cochée est retirée. La liste se met à jour quand tu branches une clé.")));
             Add(MakeLabel(T("Location of KeePassXC.exe:", "Emplacement de KeePassXC.exe :")));
@@ -97,7 +99,7 @@ namespace UsbLock
 
             var chosen = _keys.CheckedItems.Cast<Row>().ToList();
             var rows = drives.GroupBy(d => d.Serial).Select(g => g.First())
-                .Select(d => new Row { Letter = d.Letter, Key = new UsbKey { Serial = d.Serial, Label = d.Label } }).ToList();
+                .Select(d => new Row { Connected = true, Letter = d.Letter, Key = new UsbKey { Serial = d.Serial, Label = d.Label } }).ToList();
             rows.AddRange(chosen.Where(c => rows.All(r => r.Key.Serial != c.Key.Serial)).Select(c => new Row { Key = c.Key }).ToList());
 
             _keys.BeginUpdate();

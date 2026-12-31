@@ -68,6 +68,20 @@ namespace UsbLock.Tests
         public void ReadsTitle(string title, DatabaseState expected) => Assert.Equal(expected, WindowTitle.Read(title));
     }
 
+    public class YubiKeyIdTests
+    {
+        [Theory]
+        [InlineData(@"USB\VID_1050&PID_0407\5&2C2B2F0&0&3", true)]
+        [InlineData(@"usb\vid_1050&pid_0010\0001234567", true)]
+        [InlineData(@"USB\VID_1050&PID_0407&MI_00\6&1A2B3C&0&0000", true)]
+        [InlineData(@"USB\VID_1050&PID_0030\0001", false)] // YubiHSM
+        [InlineData(@"USB\VID_0781&PID_5581\4C530001", false)]
+        [InlineData(@"HID\VID_1050&PID_0407\7&1", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void RecognisesYubiKeys(string id, bool expected) => Assert.Equal(expected, YubiKeyId.Matches(id));
+    }
+
     public class SettingsTests : IDisposable
     {
         private readonly string _dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
