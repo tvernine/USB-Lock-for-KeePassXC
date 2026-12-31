@@ -58,3 +58,7 @@ makensis -DVERSION=0.4.0 installer/installer.nsi
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## AI
+
+Built with the help of Claude Opus 5.6
