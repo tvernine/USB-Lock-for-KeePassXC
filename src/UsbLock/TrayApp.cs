@@ -8,8 +8,9 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static UsbLock.Language;
 
-namespace VerrouUSB
+namespace UsbLock
 {
     internal sealed class TrayApp : ApplicationContext
     {
@@ -41,16 +42,16 @@ namespace VerrouUSB
             menu.Items.Add(state);
             menu.Opening += (s, e) => state.Text = StateText();
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Verrouiller maintenant", null, (s, e) => LockNow("Demande manuelle"));
-            menu.Items.Add("Réglages…", null, (s, e) => ShowSettings());
+            menu.Items.Add(T("Lock now", "Verrouiller maintenant"), null, (s, e) => LockNow(T("Lock requested", "Demande manuelle")));
+            menu.Items.Add(T("Settings…", "Réglages…"), null, (s, e) => ShowSettings());
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Quitter", null, (s, e) => Quit());
+            menu.Items.Add(T("Quit", "Quitter"), null, (s, e) => Quit());
 
             _tray = new NotifyIcon { ContextMenuStrip = menu, Icon = _absent, Visible = true };
             _tray.DoubleClick += (s, e) => ShowSettings();
 
             _devices = new DeviceWindow(Check);
-            // Contrôle de secours, au cas où Windows ne signale pas le retrait (sortie de veille, etc.).
+            // Fallback check, in case Windows does not report the removal (resume from sleep, etc.).
             _timer = new System.Windows.Forms.Timer { Interval = 2000 };
             _timer.Tick += (s, e) => Check();
             _timer.Start();
@@ -60,7 +61,7 @@ namespace VerrouUSB
 
             Check();
             if (loadError != null)
-                Balloon("Réglages illisibles : choisis à nouveau ta clé USB.", ToolTipIcon.Warning);
+                Balloon(T("Your settings could not be read. Please choose your USB key again.", "Réglages illisibles : choisis à nouveau ta clé USB."), ToolTipIcon.Warning);
             if (openSettings || _settings.Keys.Count == 0) _devices.Post(ShowSettings);
         }
 
@@ -68,34 +69,34 @@ namespace VerrouUSB
         {
             List<UsbDrive> drives;
             try { drives = UsbDrives.List(); }
-            catch (IOException) { return; } // Lecteur en cours de retrait : le contrôle suivant tranchera.
+            catch (IOException) { return; } // Drive being removed: the next check will settle it.
 
             var removed = _watcher.Update(_settings.Keys.Select(k => k.Serial), drives.Select(d => d.Serial));
             UpdateStatus();
             _form?.RefreshDrives(drives);
-            if (removed.Count > 0) LockNow("Clé USB retirée");
+            if (removed.Count > 0) LockNow(T("USB key removed", "Clé USB retirée"));
         }
 
         private void UpdateStatus()
         {
             string text;
-            if (_settings.Keys.Count == 0) text = "Aucune clé USB choisie";
-            else if (_watcher.Present.Count == 0) text = "Clé USB non branchée";
-            else text = "Clé USB branchée : surveillance active";
+            if (_settings.Keys.Count == 0) text = T("No USB key chosen", "Aucune clé USB choisie");
+            else if (_watcher.Present.Count == 0) text = T("USB key not plugged in", "Clé USB non branchée");
+            else text = T("USB key plugged in, watching", "Clé USB branchée : surveillance active");
             if (_status.Text == text) return;
             _status.Text = text;
-            _tray.Text = "Verrou USB\n" + text; // 63 caractères au plus
+            _tray.Text = "USB Lock\n" + text; // 63 characters at most
             _tray.Icon = _watcher.Present.Count > 0 ? _present : _absent;
         }
 
         private static string StateText()
         {
-            if (!KeePassXC.IsRunning(out _)) return "KeePassXC n'est pas lancé";
+            if (!KeePassXC.IsRunning(out _)) return T("KeePassXC is not running", "KeePassXC n'est pas lancé");
             switch (KeePassXC.State())
             {
-                case DatabaseState.Locked: return "KeePassXC est verrouillé";
-                case DatabaseState.Unlocked: return "KeePassXC est déverrouillé";
-                default: return "État de KeePassXC inconnu";
+                case DatabaseState.Locked: return T("KeePassXC is locked", "KeePassXC est verrouillé");
+                case DatabaseState.Unlocked: return T("KeePassXC is unlocked", "KeePassXC est déverrouillé");
+                default: return T("KeePassXC state unknown", "État de KeePassXC inconnu");
             }
         }
 
@@ -106,27 +107,27 @@ namespace VerrouUSB
             switch (result)
             {
                 case LockResult.Locked:
-                    if (_settings.Notify) Balloon(reason + " : KeePassXC est verrouillé.", ToolTipIcon.Info);
+                    if (_settings.Notify) Balloon(reason + T(": KeePassXC is locked.", " : KeePassXC est verrouillé."), ToolTipIcon.Info);
                     break;
                 case LockResult.AlreadyLocked:
-                    break; // Rien n'a changé, pas de message.
+                    break; // Nothing changed, no message.
                 case LockResult.StillOpen:
                 case LockResult.Sent when KeePassXC.SingleInstanceDisabled():
                     Balloon(KeePassXC.SingleInstanceDisabled()
-                        ? "KeePassXC n'a sans doute pas été verrouillé : active « instance unique » dans ses paramètres généraux."
-                        : reason + ", mais KeePassXC est encore ouvert. Une fiche est peut-être en cours de modification.", ToolTipIcon.Warning);
+                        ? T("KeePassXC was probably not locked. Turn on the single instance option in its general settings.", "KeePassXC n'a sans doute pas été verrouillé : active « instance unique » dans ses paramètres généraux.")
+                        : reason + T(", but KeePassXC is still open. You may have an entry open for editing.", ", mais KeePassXC est encore ouvert. Une fiche est peut-être en cours de modification."), ToolTipIcon.Warning);
                     break;
                 case LockResult.Sent:
-                    if (_settings.Notify) Balloon(reason + " : KeePassXC a reçu l'ordre de se verrouiller.", ToolTipIcon.Info);
+                    if (_settings.Notify) Balloon(reason + T(": KeePassXC was told to lock.", " : KeePassXC a reçu l'ordre de se verrouiller."), ToolTipIcon.Info);
                     break;
                 case LockResult.NotFound:
-                    Balloon(reason + ", mais KeePassXC.exe est introuvable. Indique son emplacement dans les réglages.", ToolTipIcon.Error);
+                    Balloon(reason + T(", but KeePassXC.exe was not found. Set its location in the settings.", ", mais KeePassXC.exe est introuvable. Indique son emplacement dans les réglages."), ToolTipIcon.Error);
                     break;
                 case LockResult.Failed:
-                    Balloon(reason + ", mais KeePassXC n'a pas pu être verrouillé. Verrouille-le à la main.", ToolTipIcon.Error);
+                    Balloon(reason + T(", but KeePassXC could not be locked. Please lock it yourself.", ", mais KeePassXC n'a pas pu être verrouillé. Verrouille-le à la main."), ToolTipIcon.Error);
                     break;
                 case LockResult.NotRunning:
-                    break; // Rien d'ouvert, rien à verrouiller.
+                    break; // Nothing open, nothing to lock.
             }
         }
 
@@ -145,7 +146,7 @@ namespace VerrouUSB
                 if (_form.ShowDialog() == DialogResult.OK)
                 {
                     _settings = _form.Result;
-                    Balloon("Réglages enregistrés. L'appli reste près de l'horloge.", ToolTipIcon.Info);
+                    Balloon(T("Settings saved. The app keeps running next to the clock.", "Réglages enregistrés. L'appli reste près de l'horloge."), ToolTipIcon.Info);
                 }
             }
             _form = null;
@@ -171,7 +172,7 @@ namespace VerrouUSB
             base.Dispose(disposing);
         }
 
-        /// <summary>Dessine un cadenas de la couleur voulue.</summary>
+        /// <summary>Draws a padlock in the given colour.</summary>
         private static Icon MakeIcon(Color color)
         {
             using (var bmp = new Bitmap(32, 32))
@@ -188,11 +189,11 @@ namespace VerrouUSB
                     g.FillEllipse(Brushes.White, 13, 18, 6, 6);
                     g.FillRectangle(Brushes.White, 15, 22, 2, 5);
                 }
-                return Icon.FromHandle(bmp.GetHicon()); // Deux icônes, gardées jusqu'à la fermeture.
+                return Icon.FromHandle(bmp.GetHicon()); // Two icons, kept until exit.
             }
         }
 
-        /// <summary>Fenêtre invisible qui reçoit les branchements et retraits signalés par Windows.</summary>
+        /// <summary>Invisible window that receives plug and unplug events from Windows.</summary>
         private sealed class DeviceWindow : NativeWindow
         {
             private const int WmDeviceChange = 0x219, WmRun = 0x8001;
@@ -202,10 +203,10 @@ namespace VerrouUSB
             public DeviceWindow(Action changed)
             {
                 _changed = changed;
-                CreateHandle(new CreateParams { Caption = "VerrouUSB" });
+                CreateHandle(new CreateParams { Caption = "UsbLock" });
             }
 
-            /// <summary>Exécute une action sur le fil de l'interface.</summary>
+            /// <summary>Runs an action on the UI thread.</summary>
             public void Post(Action action)
             {
                 lock (_actions) _actions.Enqueue(action);

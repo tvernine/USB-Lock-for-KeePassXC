@@ -4,9 +4,9 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/VerrouUSB/KeyWatcher.cs" />
-    <Compile Include="../../src/VerrouUSB/Settings.cs" />
-    <Compile Include="../../src/VerrouUSB/DatabaseState.cs" />
+    <Compile Include="../../src/UsbLock/KeyWatcher.cs" />
+    <Compile Include="../../src/UsbLock/Settings.cs" />
+    <Compile Include="../../src/UsbLock/DatabaseState.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />

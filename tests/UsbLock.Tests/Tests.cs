@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Xunit;
 
-namespace VerrouUSB.Tests
+namespace UsbLock.Tests
 {
     public class KeyWatcherTests
     {
@@ -10,7 +10,7 @@ namespace VerrouUSB.Tests
         private static readonly string[] None = { };
 
         [Fact]
-        public void AbsentAuDemarrage_NeVerrouillePas()
+        public void AbsentAtStartup_DoesNotLock()
         {
             var w = new KeyWatcher();
             Assert.Empty(w.Update(Chosen, None));
@@ -18,7 +18,7 @@ namespace VerrouUSB.Tests
         }
 
         [Fact]
-        public void Retrait_VerrouilleUneSeuleFois()
+        public void Removal_LocksOnlyOnce()
         {
             var w = new KeyWatcher();
             w.Update(Chosen, new[] { "AAAA0001" });
@@ -29,7 +29,7 @@ namespace VerrouUSB.Tests
         }
 
         [Fact]
-        public void AutreClefRetiree_EstIgnoree()
+        public void OtherKeyRemoved_IsIgnored()
         {
             var w = new KeyWatcher();
             w.Update(Chosen, new[] { "AAAA0001", "CCCC0003" });
@@ -37,7 +37,7 @@ namespace VerrouUSB.Tests
         }
 
         [Fact]
-        public void DeuxClefsBranchees_RetirerUneSuffit()
+        public void TwoKeysPluggedIn_RemovingOneIsEnough()
         {
             var w = new KeyWatcher();
             w.Update(Chosen, Chosen);
@@ -45,7 +45,7 @@ namespace VerrouUSB.Tests
         }
 
         [Fact]
-        public void ClefDecocheePuisRetiree_NeVerrouillePas()
+        public void KeyUntickedThenRemoved_DoesNotLock()
         {
             var w = new KeyWatcher();
             w.Update(Chosen, new[] { "AAAA0001" });
@@ -63,20 +63,20 @@ namespace VerrouUSB.Tests
         [InlineData("base [gesperrt] - KeePassXC", DatabaseState.Unknown)]
         [InlineData("Paramètres - KeePassXC", DatabaseState.Unknown)]
         [InlineData("KeePassXC", DatabaseState.Unknown)]
-        [InlineData("Autre appli", DatabaseState.Unknown)]
+        [InlineData("Another app", DatabaseState.Unknown)]
         [InlineData(null, DatabaseState.Unknown)]
-        public void LitLeTitre(string title, DatabaseState expected) => Assert.Equal(expected, WindowTitle.Read(title));
+        public void ReadsTitle(string title, DatabaseState expected) => Assert.Equal(expected, WindowTitle.Read(title));
     }
 
     public class SettingsTests : IDisposable
     {
         private readonly string _dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
-        private string File1 => Path.Combine(_dir, "sous-dossier", "reglages.json");
+        private string File1 => Path.Combine(_dir, "subfolder", "settings.json");
 
         public void Dispose() { if (Directory.Exists(_dir)) Directory.Delete(_dir, true); }
 
         [Fact]
-        public void SansFichier_ValeursParDefaut()
+        public void NoFile_GivesDefaults()
         {
             var s = Settings.Load(File1);
             Assert.Empty(s.Keys);
@@ -84,7 +84,7 @@ namespace VerrouUSB.Tests
         }
 
         [Fact]
-        public void EnregistrerDeuxFois_PuisRelire()
+        public void SaveTwice_ThenLoad()
         {
             var s = new Settings { KeePassXCPath = @"C:\é\KeePassXC.exe", Notify = false };
             s.Save(File1);
@@ -97,7 +97,7 @@ namespace VerrouUSB.Tests
         }
 
         [Fact]
-        public void ChampsManquants_NePlantePas()
+        public void MissingFields_DoNotCrash()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(File1));
             File.WriteAllText(File1, "{\"keys\":[{\"label\":\"x\"}]}");

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Faux KeePassXC pour les essais : reste ouvert, et note les ordres de verrouillage reçus. -->
+  <!-- Fake KeePassXC for testing: stays open and logs the lock commands it receives. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>

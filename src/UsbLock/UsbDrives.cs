@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
-namespace VerrouUSB
+namespace UsbLock
 {
     public sealed class UsbDrive
     {
@@ -14,20 +14,20 @@ namespace VerrouUSB
         public string Label;
     }
 
-    /// <summary>Liste les lecteurs USB. Ne lit que le nom et le numéro du volume, jamais les fichiers.</summary>
+    /// <summary>Lists USB drives. Reads only the volume label and serial number, never the files.</summary>
     public static class UsbDrives
     {
         public static List<UsbDrive> List()
         {
             var result = new List<UsbDrive>();
-            // Sans cela, Windows peut afficher « Insérez un disque » pour un lecteur de cartes vide.
+            // Otherwise Windows may show "Insert a disk" for an empty card reader.
             SetThreadErrorMode(SemFailCriticalErrors, out var oldMode);
             try
             {
                 foreach (var root in Directory.GetLogicalDrives())
                 {
                     var type = GetDriveType(root);
-                    // Les disques réseau et CD sont ignorés. Un disque dur externe se déclare « fixe ».
+                    // Network and CD drives are skipped. External hard drives report themselves as "fixed".
                     if (type != DriveRemovable && !(type == DriveFixed && IsUsb(root))) continue;
                     var label = new StringBuilder(261);
                     if (!GetVolumeInformation(root, label, label.Capacity, out var serial, out _, out _, null, 0)) continue;
@@ -46,7 +46,7 @@ namespace VerrouUSB
 
         private static bool IsUsb(string root)
         {
-            // Accès 0 : interroge le type de connexion sans droit de lecture ni droits administrateur.
+            // Access 0: queries the bus type without read access or administrator rights.
             using (var h = CreateFile(@"\\.\" + root.TrimEnd('\\'), 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero))
             {
                 if (h.IsInvalid) return false;

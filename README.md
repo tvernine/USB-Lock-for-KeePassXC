@@ -1,51 +1,56 @@
-# Verrou USB pour KeePassXC
+# USB Lock for KeePassXC
 
-Petite appli Windows qui verrouille [KeePassXC](https://keepassxc.org) dès que tu retires la clé USB choisie.
+A small Windows app that locks [KeePassXC](https://keepassxc.org) as soon as you remove the USB key you chose.
 
-Projet non officiel, sans lien avec l'équipe de KeePassXC.
+This is an unofficial project. It is not affiliated with the KeePassXC team.
 
-## Installation
+![Settings window: a list of USB keys to tick, the location of KeePassXC.exe and two options](docs/settings.png)
 
-1. Lance `VerrouUSB-installateur-x.y.z.exe`. Il s'installe pour ton compte, sans droits administrateur.
-2. Branche ta clé USB, coche-la dans la liste, puis clique sur **Enregistrer**.
-3. L'appli reste près de l'horloge : cadenas vert si la clé est branchée, gris sinon.
+## Install
 
-Pour changer de clé USB, relance l'appli depuis le menu Démarrer.
+1. Download the latest installer from the [Releases page](https://github.com/tvernine/USB-Lock-for-KeePassXC/releases) and run it. It installs for your account only and needs no administrator rights.
+2. Pick your language: English or French.
+3. Plug in your USB key, tick it in the list and click **Save**.
 
-L'installateur n'est pas signé : Windows peut afficher un avertissement au premier lancement.
+The app then stays next to the clock. The padlock is green when your key is plugged in and grey when it is not.
 
-Il faut Windows 10 ou 11 avec .NET Framework 4.8.
+To change the USB key, start the app again from the Start menu. To change the language, run the installer again.
 
-## Fonctionnement
+The installer is not signed, so Windows may show a warning the first time you run it.
 
-- La clé USB est reconnue par le numéro de série de son volume, même si sa lettre change. Si tu la formates, il faut la choisir à nouveau.
-- Au retrait d'une clé cochée, l'appli lance `KeePassXC.exe --lock`. Avec plusieurs clés cochées et branchées, en retirer une seule suffit.
-- Elle lit ensuite le titre de la fenêtre de KeePassXC pour savoir s'il est verrouillé. S'il l'était déjà, aucun message ; s'il reste ouvert, elle te prévient. Rebrancher la clé n'affiche rien.
-- L'appli n'ouvre aucun fichier de la clé USB et n'utilise pas le réseau.
-- Les réglages sont dans `%APPDATA%\VerrouUSB\reglages.json`.
+Requires Windows 10 or 11 with .NET Framework 4.8.
 
-## Limites
+## How it works
 
-- **Fiche en cours de modification :** KeePassXC demande s'il faut abandonner les changements, et reste ouvert jusqu'à ta réponse.
-- **État de KeePassXC :** reconnu en français et en anglais, pour l'onglet affiché seulement. Sinon, l'appli dit juste que l'ordre a été envoyé.
-- **Instance unique :** cette option de KeePassXC doit rester activée (c'est le cas par défaut), sinon `--lock` n'a aucun effet.
-- **Déverrouillage rapide (Windows Hello) :** s'il est activé, la base peut se rouvrir sans la clé USB.
-- L'appli verrouille KeePassXC, elle ne remplace pas un fichier clé ni un mot de passe. Le numéro de série d'un volume peut être copié.
-- Si l'appli est fermée, retirer la clé ne verrouille rien.
+- Your USB key is recognised by its volume serial number, even if its drive letter changes. If you format the key, you have to choose it again.
+- When a ticked key is removed, the app runs `KeePassXC.exe --lock`. If several ticked keys are plugged in, removing any one of them locks KeePassXC.
+- The app then reads the KeePassXC window title to check that it is locked. It stays silent if KeePassXC was already locked, and warns you if it is still open.
+- The app never opens the files on your USB key and does not use the network.
+- Settings are stored in `%APPDATA%\UsbLock\settings.json`.
 
-## Compiler
+## Limitations
 
-Avec le SDK .NET 8 et NSIS, sous Linux ou Windows :
+- **Early version:** it has been tested under Wine with a simulated USB key and a fake KeePassXC, not yet on a real Windows PC.
+- **Entry being edited:** KeePassXC asks whether to discard your changes, and stays open until you answer.
+- **Lock state:** it is only recognised when KeePassXC is in English or French, and only for the visible tab. In other languages, the app just says that the lock command was sent.
+- **Single instance:** this KeePassXC option must stay on (it is by default), otherwise `--lock` does nothing.
+- **Quick unlock (Windows Hello):** if it is on, the database can be reopened without the USB key.
+- The app locks KeePassXC. It does not replace a key file or a password, and a volume serial number can be copied.
+- If the app is not running, removing the key does not lock anything.
+
+## Build
+
+With the .NET 8 SDK and NSIS, on Linux or Windows:
 
 ```
-dotnet test tests/VerrouUSB.Tests
-dotnet build -c Release src/VerrouUSB
+dotnet test tests/UsbLock.Tests
+dotnet build -c Release src/UsbLock
 mkdir dist
-makensis -DVERSION=0.2.0 installer/installateur.nsi
+makensis -DVERSION=0.3.0 installer/installer.nsi
 ```
 
-`tests/FauxKeePassXC` est un faux KeePassXC qui note les ordres reçus, pour essayer l'appli sans toucher à une vraie base.
+`tests/FakeKeePassXC` is a fake KeePassXC that logs the commands it receives, so you can try the app without touching a real database.
 
-## Licence
+## License
 
-MIT, voir [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

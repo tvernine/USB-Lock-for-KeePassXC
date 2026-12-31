@@ -2,19 +2,19 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <RootNamespace>VerrouUSB</RootNamespace>
-    <AssemblyName>VerrouUSB</AssemblyName>
-    <Version>0.2.0</Version>
-    <Product>Verrou USB pour KeePassXC</Product>
-    <AssemblyTitle>Verrou USB pour KeePassXC</AssemblyTitle>
-    <Description>Verrouille KeePassXC quand la clé USB choisie est retirée. Projet non officiel.</Description>
+    <RootNamespace>UsbLock</RootNamespace>
+    <AssemblyName>UsbLock</AssemblyName>
+    <Version>0.3.0</Version>
+    <Product>USB Lock for KeePassXC</Product>
+    <AssemblyTitle>USB Lock for KeePassXC</AssemblyTitle>
+    <Description>Locks KeePassXC when the chosen USB key is removed. Unofficial project.</Description>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
-    <!-- Évite un fichier .config à côté de l'exécutable. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Avoids a .config file next to the executable. -->
     <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
   </PropertyGroup>

@@ -7,20 +7,20 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
-namespace VerrouUSB
+namespace UsbLock
 {
     public enum LockResult
     {
-        Locked,        // Était ouvert, est maintenant verrouillé.
+        Locked,        // Was open, is now locked.
         AlreadyLocked,
-        StillOpen,     // A reçu l'ordre, mais reste ouvert.
-        Sent,          // A reçu l'ordre, état inconnu.
+        StillOpen,     // Got the command but is still open.
+        Sent,          // Got the command, state unknown.
         NotRunning, NotFound, Failed
     }
 
     public static class KeePassXC
     {
-        /// <summary>Envoie « KeePassXC.exe --lock » à l'instance ouverte. À appeler hors du fil de l'interface.</summary>
+        /// <summary>Sends "KeePassXC.exe --lock" to the running instance. Call it off the UI thread.</summary>
         public static LockResult Lock(string configuredPath)
         {
             var before = State();
@@ -46,11 +46,11 @@ namespace VerrouUSB
             return LockResult.Failed;
         }
 
-        /// <summary>L'ordre part toujours, même si l'onglet affiché est déjà verrouillé : un autre peut être ouvert.</summary>
+        /// <summary>The command is always sent, even if the visible tab is locked: another tab may be open.</summary>
         private static LockResult Confirm(DatabaseState before)
         {
             if (before == DatabaseState.Locked) return LockResult.AlreadyLocked;
-            // Verrouiller peut prendre un moment, car KeePassXC enregistre d'abord la base.
+            // Locking can take a moment because KeePassXC saves the database first.
             var state = State();
             for (var i = 0; i < 20 && state != DatabaseState.Locked; i++)
             {
@@ -61,7 +61,7 @@ namespace VerrouUSB
             return state == DatabaseState.Unlocked ? LockResult.StillOpen : LockResult.Sent;
         }
 
-        /// <summary>État de la base affichée, d'après le titre de la fenêtre, même réduite près de l'horloge.</summary>
+        /// <summary>State of the visible database, read from the window title, even when minimised to the tray.</summary>
         public static DatabaseState State()
         {
             var ids = new HashSet<uint>();
@@ -97,7 +97,7 @@ namespace VerrouUSB
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
 
-        /// <summary>Ordre : chemin choisi, instance ouverte, dossiers d'installation habituels.</summary>
+        /// <summary>Order: chosen path, running instance, usual install folders.</summary>
         public static string Find(string configuredPath, string runningPath = null)
         {
             var candidates = new List<string> { configuredPath, runningPath };
@@ -126,14 +126,14 @@ namespace VerrouUSB
                         found = true;
                         path = path ?? p.MainModule.FileName;
                     }
-                    // Processus terminé entre-temps, ou lancé avec d'autres droits.
+                    // The process has exited, or runs with different rights.
                     catch (Exception e) when (e is InvalidOperationException || e is System.ComponentModel.Win32Exception) { }
                 }
             return found;
         }
 
         /// <summary>
-        /// Sans l'option « instance unique », KeePassXC ignore --lock tout en répondant que tout va bien.
+        /// With "single instance" turned off, KeePassXC ignores --lock but still reports success.
         /// </summary>
         public static bool SingleInstanceDisabled()
         {

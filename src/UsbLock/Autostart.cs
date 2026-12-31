@@ -1,13 +1,13 @@
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace VerrouUSB
+namespace UsbLock
 {
-    /// <summary>Lancement à l'ouverture de session, pour l'utilisateur courant seulement.</summary>
+    /// <summary>Start at sign-in, for the current user only.</summary>
     internal static class Autostart
     {
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-        private const string Name = "VerrouUSB";
+        private const string Name = "UsbLock";
 
         public static bool Enabled
         {
@@ -20,7 +20,7 @@ namespace VerrouUSB
             {
                 using (var key = Registry.CurrentUser.CreateSubKey(RunKey))
                 {
-                    if (value) key.SetValue(Name, "\"" + Application.ExecutablePath + "\" --arriere-plan");
+                    if (value) key.SetValue(Name, "\"" + Application.ExecutablePath + "\" --background");
                     else key.DeleteValue(Name, false);
                 }
             }

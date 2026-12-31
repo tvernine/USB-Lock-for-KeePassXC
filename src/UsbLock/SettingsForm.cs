@@ -4,8 +4,9 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using static UsbLock.Language;
 
-namespace VerrouUSB
+namespace UsbLock
 {
     internal sealed class SettingsForm : Form
     {
@@ -15,15 +16,15 @@ namespace VerrouUSB
             public string Letter;
             public override string ToString()
             {
-                var name = string.IsNullOrEmpty(Key.Label) ? "Clé USB sans nom" : Key.Label;
-                return Letter == null ? name + "  (non branchée)" : name + "  (" + Letter + ")";
+                var name = string.IsNullOrEmpty(Key.Label) ? T("Unnamed USB key", "Clé USB sans nom") : Key.Label;
+                return Letter == null ? name + T("  (not plugged in)", "  (non branchée)") : name + "  (" + Letter + ")";
             }
         }
 
         private readonly CheckedListBox _keys = new CheckedListBox { CheckOnClick = true, IntegralHeight = false, Dock = DockStyle.Fill };
         private readonly TextBox _path = new TextBox { Dock = DockStyle.Fill };
-        private readonly CheckBox _autostart = new CheckBox { Text = "Lancer à l'ouverture de Windows (conseillé)", AutoSize = true };
-        private readonly CheckBox _notify = new CheckBox { Text = "Afficher un message à chaque verrouillage", AutoSize = true };
+        private readonly CheckBox _autostart = new CheckBox { Text = T("Start with Windows (recommended)", "Lancer à l'ouverture de Windows (conseillé)"), AutoSize = true };
+        private readonly CheckBox _notify = new CheckBox { Text = T("Show a message when KeePassXC is locked", "Afficher un message à chaque verrouillage"), AutoSize = true };
         private string _shown;
 
         public Settings Result { get; private set; }
@@ -44,7 +45,7 @@ namespace VerrouUSB
             foreach (var key in current.Keys) _keys.Items.Add(new Row { Key = key }, true);
             RefreshDrives(drives);
 
-            var browse = new Button { Text = "Parcourir…", AutoSize = true };
+            var browse = new Button { Text = T("Browse…", "Parcourir…"), AutoSize = true };
             browse.Click += (s, e) => Browse();
             var pathLine = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Dock = DockStyle.Fill, Margin = Padding.Empty };
             pathLine.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -52,9 +53,9 @@ namespace VerrouUSB
             pathLine.Controls.Add(_path);
             pathLine.Controls.Add(browse);
 
-            var ok = new Button { Text = "Enregistrer", AutoSize = true };
+            var ok = new Button { Text = T("Save", "Enregistrer"), AutoSize = true };
             ok.Click += (s, e) => Save();
-            var cancel = new Button { Text = "Annuler", AutoSize = true, DialogResult = DialogResult.Cancel };
+            var cancel = new Button { Text = T("Cancel", "Annuler"), AutoSize = true, DialogResult = DialogResult.Cancel };
             var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill };
             buttons.Controls.Add(cancel);
             buttons.Controls.Add(ok);
@@ -68,10 +69,10 @@ namespace VerrouUSB
                 layout.RowStyles.Add(grow ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.AutoSize));
                 layout.Controls.Add(c);
             }
-            Add(MakeLabel("Coche la clé USB à surveiller, et celle de secours si tu en as une :"));
+            Add(MakeLabel(T("Tick the USB key to watch, and your backup key if you have one:", "Coche la clé USB à surveiller, et celle de secours si tu en as une :")));
             Add(_keys, true);
-            Add(MakeLabel("KeePassXC se verrouille dès qu'une clé cochée est retirée. La liste se met à jour quand tu branches une clé."));
-            Add(MakeLabel("Emplacement de KeePassXC.exe :"));
+            Add(MakeLabel(T("KeePassXC locks as soon as a ticked key is removed. The list updates when you plug in a key.", "KeePassXC se verrouille dès qu'une clé cochée est retirée. La liste se met à jour quand tu branches une clé.")));
+            Add(MakeLabel(T("Location of KeePassXC.exe:", "Emplacement de KeePassXC.exe :")));
             Add(pathLine);
             Add(_autostart);
             Add(_notify);
@@ -87,7 +88,7 @@ namespace VerrouUSB
             return path;
         }
 
-        /// <summary>Met la liste à jour en gardant les cases cochées, même pour une clé débranchée.</summary>
+        /// <summary>Updates the list and keeps the ticked keys, even unplugged ones.</summary>
         public void RefreshDrives(List<UsbDrive> drives)
         {
             var signature = string.Join("|", drives.Select(d => d.Letter + d.Serial + d.Label));
@@ -107,7 +108,7 @@ namespace VerrouUSB
 
         private void Browse()
         {
-            using (var dialog = new OpenFileDialog { Filter = "KeePassXC|KeePassXC.exe", Title = "Choisir KeePassXC.exe" })
+            using (var dialog = new OpenFileDialog { Filter = "KeePassXC|KeePassXC.exe", Title = T("Choose KeePassXC.exe", "Choisir KeePassXC.exe") })
                 if (dialog.ShowDialog(this) == DialogResult.OK) _path.Text = dialog.FileName;
         }
 
@@ -116,12 +117,12 @@ namespace VerrouUSB
             var path = _path.Text.Trim().Trim('"');
             if (_keys.CheckedItems.Count == 0)
             {
-                Warn("Coche au moins une clé USB.");
+                Warn(T("Tick at least one USB key.", "Coche au moins une clé USB."));
                 return;
             }
             if (!File.Exists(path) || !Path.GetFileName(path).Equals("KeePassXC.exe", StringComparison.OrdinalIgnoreCase))
             {
-                Warn("KeePassXC.exe est introuvable à cet emplacement.");
+                Warn(T("KeePassXC.exe was not found at this location.", "KeePassXC.exe est introuvable à cet emplacement."));
                 return;
             }
             var result = new Settings
@@ -137,7 +138,7 @@ namespace VerrouUSB
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is System.Security.SecurityException)
             {
-                Warn("Les réglages n'ont pas pu être enregistrés : " + e.Message);
+                Warn(T("The settings could not be saved: ", "Les réglages n'ont pas pu être enregistrés : ") + e.Message);
                 return;
             }
             Result = result;

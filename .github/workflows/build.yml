@@ -1,4 +1,4 @@
-name: Compilation
+name: Build
 on:
   push:
   pull_request:
@@ -13,14 +13,14 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: sudo apt-get update && sudo apt-get install -y nsis
-      - run: dotnet test tests/VerrouUSB.Tests
-      - run: dotnet build -c Release src/VerrouUSB
-      - name: Installateur
+      - run: dotnet test tests/UsbLock.Tests
+      - run: dotnet build -c Release src/UsbLock
+      - name: Installer
         run: |
           mkdir -p dist
-          version=$(dotnet msbuild src/VerrouUSB -getProperty:Version)
-          makensis -DVERSION="$version" installer/installateur.nsi
+          version=$(dotnet msbuild src/UsbLock -getProperty:Version)
+          makensis -DVERSION="$version" installer/installer.nsi
       - uses: actions/upload-artifact@v4
         with:
-          name: installateur
+          name: installer
           path: dist/*.exe
