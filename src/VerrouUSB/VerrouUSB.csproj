@@ -4,7 +4,7 @@
     <TargetFramework>net48</TargetFramework>
     <RootNamespace>VerrouUSB</RootNamespace>
     <AssemblyName>VerrouUSB</AssemblyName>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>Verrou USB pour KeePassXC</Product>
     <AssemblyTitle>Verrou USB pour KeePassXC</AssemblyTitle>
     <Description>Verrouille KeePassXC quand la clé USB choisie est retirée. Projet non officiel.</Description>

@@ -1,5 +1,5 @@
 ; Installateur pour l'utilisateur courant, sans droits administrateur.
-; makensis -DVERSION=0.1.0 installer/installateur.nsi
+; makensis -DVERSION=0.2.0 installer/installateur.nsi
 Unicode true
 !include "MUI2.nsh"
 !ifndef VERSION

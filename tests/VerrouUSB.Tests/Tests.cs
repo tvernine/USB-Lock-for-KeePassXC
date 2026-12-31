@@ -53,6 +53,21 @@ namespace VerrouUSB.Tests
         }
     }
 
+    public class WindowTitleTests
+    {
+        [Theory]
+        [InlineData("base.kdbx [verrouillée] - KeePassXC", DatabaseState.Locked)]
+        [InlineData("base [Locked] - KeePassXC", DatabaseState.Locked)]
+        [InlineData("base - KeePassXC", DatabaseState.Unlocked)]
+        [InlineData("base* - KeePassXC", DatabaseState.Unlocked)]
+        [InlineData("base [gesperrt] - KeePassXC", DatabaseState.Unknown)]
+        [InlineData("Paramètres - KeePassXC", DatabaseState.Unknown)]
+        [InlineData("KeePassXC", DatabaseState.Unknown)]
+        [InlineData("Autre appli", DatabaseState.Unknown)]
+        [InlineData(null, DatabaseState.Unknown)]
+        public void LitLeTitre(string title, DatabaseState expected) => Assert.Equal(expected, WindowTitle.Read(title));
+    }
+
     public class SettingsTests : IDisposable
     {
         private readonly string _dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));

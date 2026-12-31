@@ -37,6 +37,9 @@ namespace VerrouUSB
             _status = new ToolStripMenuItem { Enabled = false };
             var menu = new ContextMenuStrip();
             menu.Items.Add(_status);
+            var state = new ToolStripMenuItem { Enabled = false };
+            menu.Items.Add(state);
+            menu.Opening += (s, e) => state.Text = StateText();
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Verrouiller maintenant", null, (s, e) => LockNow("Demande manuelle"));
             menu.Items.Add("Réglages…", null, (s, e) => ShowSettings());
@@ -85,17 +88,35 @@ namespace VerrouUSB
             _tray.Icon = _watcher.Present.Count > 0 ? _present : _absent;
         }
 
+        private static string StateText()
+        {
+            if (!KeePassXC.IsRunning(out _)) return "KeePassXC n'est pas lancé";
+            switch (KeePassXC.State())
+            {
+                case DatabaseState.Locked: return "KeePassXC est verrouillé";
+                case DatabaseState.Unlocked: return "KeePassXC est déverrouillé";
+                default: return "État de KeePassXC inconnu";
+            }
+        }
+
         private async void LockNow(string reason)
         {
             var path = _settings.KeePassXCPath;
             var result = await Task.Run(() => KeePassXC.Lock(path));
             switch (result)
             {
+                case LockResult.Locked:
+                    if (_settings.Notify) Balloon(reason + " : KeePassXC est verrouillé.", ToolTipIcon.Info);
+                    break;
+                case LockResult.AlreadyLocked:
+                    break; // Rien n'a changé, pas de message.
+                case LockResult.StillOpen:
                 case LockResult.Sent when KeePassXC.SingleInstanceDisabled():
-                    Balloon("KeePassXC n'a sans doute pas été verrouillé : active « instance unique » dans ses paramètres généraux.", ToolTipIcon.Warning);
+                    Balloon(KeePassXC.SingleInstanceDisabled()
+                        ? "KeePassXC n'a sans doute pas été verrouillé : active « instance unique » dans ses paramètres généraux."
+                        : reason + ", mais KeePassXC est encore ouvert. Une fiche est peut-être en cours de modification.", ToolTipIcon.Warning);
                     break;
                 case LockResult.Sent:
-                    // KeePassXC peut encore poser une question si une fiche est en cours de modification.
                     if (_settings.Notify) Balloon(reason + " : KeePassXC a reçu l'ordre de se verrouiller.", ToolTipIcon.Info);
                     break;
                 case LockResult.NotFound:
