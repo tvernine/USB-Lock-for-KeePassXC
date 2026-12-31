@@ -19,6 +19,7 @@ To change the USB key, start the app again from the Start menu. To change the la
 The installer is not signed, so Windows may show a warning the first time you run it.
 
 Requires Windows 10 or 11 with .NET Framework 4.8.
+Tested on a real Windows PC with KeePassXC and a USB key.
 
 ## How it works
 
@@ -30,7 +31,6 @@ Requires Windows 10 or 11 with .NET Framework 4.8.
 
 ## Limitations
 
-- **Early version:** it has been tested under Wine with a simulated USB key and a fake KeePassXC, not yet on a real Windows PC.
 - **Entry being edited:** KeePassXC asks whether to discard your changes, and stays open until you answer.
 - **Lock state:** it is only recognised when KeePassXC is in English or French, and only for the visible tab. In other languages, the app just says that the lock command was sent.
 - **Single instance:** this KeePassXC option must stay on (it is by default), otherwise `--lock` does nothing.
