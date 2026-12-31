@@ -1,5 +1,7 @@
 # USB Lock for KeePassXC
 
+[![Downloads](https://img.shields.io/github/downloads/tvernine/USB-Lock-for-KeePassXC/total)](https://github.com/tvernine/USB-Lock-for-KeePassXC/releases)
+
 A small Windows app that locks [KeePassXC](https://keepassxc.org) as soon as you remove the USB key or YubiKey you chose.
 
 This is an unofficial project. It is not affiliated with the KeePassXC team.
